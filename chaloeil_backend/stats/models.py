@@ -2,7 +2,7 @@ from typing import override
 
 from django.db import models
 from django.db.models import F, QuerySet, Sum
-from question.models import Answer, Question, QuestionsOfTheDay, QuestionOfTheDaySession
+from question.models import Answer, Question, QuestionOfTheDaySession, QuestionsOfTheDay
 
 
 class Participant(models.Model):
@@ -65,7 +65,7 @@ class Team(Participant):
         If no such team exists, returns None.
         """
         players = Player.objects.filter(discord_id__in=players)
-        player_ids = set(p.id for p in players)
+        player_ids = {p.id for p in players}
         for team in Team.objects.annotate(num_players=models.Count("players")).filter(
             num_players=len(player_ids)
         ):
@@ -80,7 +80,7 @@ class Team(Participant):
         Adds a name to the team.
         If the name already exists, it will not be added again.
         """
-        team_name, created = TeamName.objects.get_or_create(name=name)
+        team_name, _ = TeamName.objects.get_or_create(name=name)
         self.names.add(team_name)
         return team_name
 
@@ -113,9 +113,7 @@ class Statistic(models.Model):
             else:
                 self.incorrect_count += 1
 
-            answer_selected, created = AnswerSelected.objects.get_or_create(
-                answer=answer
-            )
+            answer_selected, _ = AnswerSelected.objects.get_or_create(answer=answer)
             answer_selected.number_of_times += 1
             answer_selected.save()
 
@@ -123,7 +121,7 @@ class Statistic(models.Model):
 
     @staticmethod
     def get_pourcentage(
-        stats: QuerySet["Statistic"],
+        stats: QuerySet[Statistic],
     ) -> list[dict[str, object]]:
         aggregated = stats.values(
             "question",
@@ -174,7 +172,7 @@ class QotdStatistic(models.Model):
         return f"{self.player} - Score: {self.score}"
 
     def increment_score(self, points: int):
-        _ = self.objects.filter(pk=self.pk).update(score=F("score") + points)
+        QotdStatistic.objects.filter(pk=self.pk).update(score=F("score") + points)
 
 
 class SessionStatistic(models.Model):
@@ -188,10 +186,10 @@ class SessionStatistic(models.Model):
 
     def increment_score(self, score: int):
 
-        _ = SessionStatistic.objects.filter(pk=self.pk).update(score=F("score") + score)
+        SessionStatistic.objects.filter(pk=self.pk).update(score=F("score") + score)
 
         rows = QotdStatistic.objects.filter(player=self.player).update(
             score=F("score") + score
         )
         if not rows:
-            _ = QotdStatistic.objects.create(player=self.player, score=score)
+            QotdStatistic.objects.create(player=self.player, score=score)
