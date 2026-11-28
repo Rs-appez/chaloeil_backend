@@ -154,6 +154,7 @@ class Statistic(models.Model):
 class PlayerQotd(models.Model):
     player = models.ForeignKey(Player, on_delete=models.CASCADE)
     question_of_the_day = models.ForeignKey(QuestionsOfTheDay, on_delete=models.CASCADE)
+    score = models.SmallIntegerField(null=True, blank=True)
 
     class Meta:
         unique_together = ("player", "question_of_the_day")
@@ -161,6 +162,10 @@ class PlayerQotd(models.Model):
     @override
     def __str__(self) -> str:
         return f"{self.player} - QOTD: {self.question_of_the_day}"
+
+    def set_score(self, score: int):
+        self.score = score
+        self.save(update_fields=["score"])
 
 
 class QotdStatistic(models.Model):

@@ -214,6 +214,7 @@ class SessionStatisticViewSet(viewsets.GenericViewSet):
     def add_score(self, request):
         try:
             player_id = str(request.data.get("player_id"))
+            qotd_id = int(request.data.get("qotd_id"))
             try:
                 score = int(request.data.get("score", 0))
             except ValueError:
@@ -235,6 +236,11 @@ class SessionStatisticViewSet(viewsets.GenericViewSet):
                 player=player, session=session, defaults={"score": 0}
             )
             stat.increment_score(score)
+
+            player_qotd = PlayerQotd.objects.get(
+                question_of_the_day_id=qotd_id, player=player
+            )
+            player_qotd.set_score(score)
 
             return Response("SessionStatistic updated successfully", status=200)
         except TypeError as e:
