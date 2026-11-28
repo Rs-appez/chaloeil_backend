@@ -77,7 +77,7 @@ class StatisticsViewSet(viewsets.GenericViewSet):
             return Response("Statistics added successfully", status=201)
 
         except KeyError as e:
-            return Response({"error": f"Missing field: {str(e)}"}, status=400)
+            return Response({"error": f"Missing field: {e!s}"}, status=400)
 
 
 class PlayerViewSet(viewsets.GenericViewSet):
@@ -171,7 +171,7 @@ class QotdStatisticViewSet(viewsets.GenericViewSet):
 
             return Response("QotdStatistic updated successfully", status=200)
         except TypeError as e:
-            return Response({"error": f"Invalid data type: {str(e)}"}, status=400)
+            return Response({"error": f"Invalid data type: {e!s}"}, status=400)
         except Exception as e:
             return Response({"error": str(e)}, status=500)
 
@@ -192,7 +192,7 @@ class QotdStatisticViewSet(viewsets.GenericViewSet):
 
             return Response("Player succefuly log", status=201)
         except TypeError as e:
-            return Response({"error": f"Invalid data type: {str(e)}"}, status=400)
+            return Response({"error": f"Invalid data type: {e!s}"}, status=400)
         except IntegrityError:
             return Response(
                 {"error": "Player has already logged this QOTD"}, status=403
@@ -238,6 +238,6 @@ class SessionStatisticViewSet(viewsets.GenericViewSet):
 
             return Response("SessionStatistic updated successfully", status=200)
         except TypeError as e:
-            return Response({"error": f"Invalid data type: {str(e)}"}, status=400)
+            return Response({"error": f"Invalid data type: {e!s}"}, status=400)
         except Exception as e:
             return Response({"error": str(e)}, status=500)
