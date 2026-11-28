@@ -65,6 +65,7 @@ class QuestionOfTheDaySession(models.Model):
     date = models.DateTimeField()
     active = models.BooleanField(default=True)
     number_of_questions = models.PositiveSmallIntegerField(default=1)
+    daily_message = models.TextField(default="Les questions du jour sont disponibles !")
 
     @override
     def __str__(self) -> str:

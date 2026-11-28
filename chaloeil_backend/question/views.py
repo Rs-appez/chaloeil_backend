@@ -210,12 +210,18 @@ class QuestionsOfTheDayViewSet(viewsets.GenericViewSet[QuestionsOfTheDay]):
         try:
             number_of_questions = random.randint(8, 12)
 
-            _ = QuestionsOfTheDay.objects.create(
+            qotd = QuestionsOfTheDay.objects.create(
                 number_of_questions=number_of_questions
             )
 
+            daily_message = qotd.session.daily_message
+
             return Response(
-                {"message": "Questions of the Day generated successfully"}, status=201
+                {
+                    "message": "Questions of the Day generated successfully",
+                    "daily_message": daily_message,
+                },
+                status=201,
             )
         except ValueError as ve:
             return Response({"error": str(ve)}, status=400)
