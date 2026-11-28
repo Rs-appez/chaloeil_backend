@@ -21,7 +21,6 @@ COPY pyproject.toml uv.lock /code/
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY . /code
-RUN uv sync --frozen --no-dev
 
 WORKDIR /code/chaloeil_backend
 
