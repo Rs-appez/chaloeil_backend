@@ -120,6 +120,9 @@ class QuestionsOfTheDay(models.Model):
             questions = self.__get_random_questions_not_in_qotd(
                 self.number_of_questions
             )
+            nowel_question = self.__get_random_nowel_question_not_in_qotd()
+            if nowel_question:
+                questions.append(nowel_question)
             objects = [
                 QuestionsOfTheDayQuestion(
                     questions_of_the_day=self,
@@ -135,8 +138,23 @@ class QuestionsOfTheDay(models.Model):
         else:
             super().save(*args, **kwargs)
 
-    def __get_random_questions_not_in_qotd(self, count: int) -> list[Question]:
-        return list(
+    # def __get_random_questions_not_in_qotd(self, count: int) -> list[Question]:
+    #     return list(
+    #         Question.objects.exclude(
+    #             id__in=QuestionsOfTheDayQuestion.objects.filter(
+    #                 questions_of_the_day__session=self.session
+    #             ).values("question_id")
+    #         )
+    #         .exclude(
+    #             id__in=QuestionsOfTheDayStandalone.objects.filter(
+    #                 session=self.session
+    #             ).values("question_id")
+    #         )
+    #         .exclude(need_review=True)
+    #         .order_by("?")[:count]
+    #     )
+    def __available_questions(self) -> models.QuerySet[Question]:
+        return (
             Question.objects.exclude(
                 id__in=QuestionsOfTheDayQuestion.objects.filter(
                     questions_of_the_day__session=self.session
@@ -148,7 +166,21 @@ class QuestionsOfTheDay(models.Model):
                 ).values("question_id")
             )
             .exclude(need_review=True)
+        )
+
+    def __get_random_questions_not_in_qotd(self, count: int) -> list[Question]:
+        return list(
+            self.__available_questions()
+            .exclude(categories__category_text__iexact="nowel")
             .order_by("?")[:count]
+        )
+
+    def __get_random_nowel_question_not_in_qotd(self) -> Question | None:
+        return (
+            self.__available_questions()
+            .filter(categories__category_text__iexact="nowel")
+            .order_by("?")
+            .first()
         )
 
 

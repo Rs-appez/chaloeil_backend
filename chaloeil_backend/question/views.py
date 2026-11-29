@@ -211,7 +211,8 @@ class QuestionsOfTheDayViewSet(viewsets.GenericViewSet[QuestionsOfTheDay]):
             number_of_questions = random.randint(8, 12)
 
             qotd = QuestionsOfTheDay.objects.create(
-                number_of_questions=number_of_questions
+                number_of_questions=number_of_questions,
+                time_to_answer_hour=16,
             )
 
             daily_message = qotd.session.daily_message
