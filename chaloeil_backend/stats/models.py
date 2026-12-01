@@ -161,7 +161,7 @@ class PlayerQotd(models.Model):
 
     @override
     def __str__(self) -> str:
-        return f"{self.player} - QOTD: {self.question_of_the_day}"
+        return f"{self.player} - Score : {self.score} - QOTD: {self.question_of_the_day.date}"
 
     def set_score(self, score: int):
         self.score = score
