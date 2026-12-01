@@ -209,6 +209,7 @@ class QuestionsOfTheDayViewSet(viewsets.GenericViewSet[QuestionsOfTheDay]):
         """
         try:
             number_of_questions = random.randint(8, 12)
+            number_of_questions = 4
 
             qotd = QuestionsOfTheDay.objects.create(
                 number_of_questions=number_of_questions,
