@@ -72,4 +72,4 @@ class QuestionsOfTheDaySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = QuestionsOfTheDay
-        fields = ["id", "questions", "number_of_questions", "date"]
+        fields = ["id", "questions", "date"]

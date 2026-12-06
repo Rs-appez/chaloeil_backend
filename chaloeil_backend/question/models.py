@@ -1,3 +1,4 @@
+from random import randint
 from typing import override
 
 from chaloeil_backend.storage_backends import QuestionMediaStorage, rename_file
@@ -64,7 +65,18 @@ class Level(models.Model):
 class QuestionOfTheDaySession(models.Model):
     date = models.DateTimeField()
     active = models.BooleanField(default=True)
-    number_of_questions = models.PositiveSmallIntegerField(default=1)
+    number_of_questions = models.PositiveSmallIntegerField(
+        default=1, help_text="Number of qotd for this session"
+    )
+    min_number_of_questions_per_session = models.PositiveSmallIntegerField(
+        default=8, help_text="Minimum number of questions per qotd"
+    )
+    max_number_of_questions_per_session = models.PositiveSmallIntegerField(
+        default=12, help_text="Maximum number of questions per qotd"
+    )
+    time_to_answer = models.PositiveSmallIntegerField(
+        default=8, help_text="Time to answer in hours"
+    )
     daily_message = models.TextField(default="Les questions du jour sont disponibles !")
 
     @override
@@ -83,10 +95,6 @@ class QuestionsOfTheDayStandalone(models.Model):
 
 
 class QuestionsOfTheDay(models.Model):
-    number_of_questions: models.PositiveSmallIntegerField[int, int] = (
-        models.PositiveSmallIntegerField(default=20)
-    )
-    time_to_answer_hour = models.PositiveSmallIntegerField(default=8)
     date = models.DateTimeField(auto_now_add=True)
     session = models.ForeignKey(
         QuestionOfTheDaySession,
@@ -116,10 +124,13 @@ class QuestionsOfTheDay(models.Model):
                     "The number of questions for this session has already been reached"
                 )
 
-            super().save(*args, **kwargs)
-            questions = self.__get_random_questions_not_in_qotd(
-                self.number_of_questions
+            number_of_questions = randint(
+                self.session.min_number_of_questions_per_session,
+                self.session.max_number_of_questions_per_session,
             )
+
+            super().save(*args, **kwargs)
+            questions = self.__get_random_questions_not_in_qotd(number_of_questions)
             nowel_question = self.__get_random_nowel_question_not_in_qotd()
             if nowel_question:
                 questions.append(nowel_question)
@@ -133,26 +144,10 @@ class QuestionsOfTheDay(models.Model):
             ]
             _ = QuestionsOfTheDayQuestion.objects.bulk_create(objects)
 
-            self.number_of_questions = len(objects)
-            super().save(update_fields=["number_of_questions", "session"])
+            super().save(update_fields=["session"])
         else:
             super().save(*args, **kwargs)
 
-    # def __get_random_questions_not_in_qotd(self, count: int) -> list[Question]:
-    #     return list(
-    #         Question.objects.exclude(
-    #             id__in=QuestionsOfTheDayQuestion.objects.filter(
-    #                 questions_of_the_day__session=self.session
-    #             ).values("question_id")
-    #         )
-    #         .exclude(
-    #             id__in=QuestionsOfTheDayStandalone.objects.filter(
-    #                 session=self.session
-    #             ).values("question_id")
-    #         )
-    #         .exclude(need_review=True)
-    #         .order_by("?")[:count]
-    #     )
     def __available_questions(self) -> models.QuerySet[Question]:
         return (
             Question.objects.exclude(

@@ -51,8 +51,3 @@ class QuestionsOfTheDayAdmin(admin.ModelAdmin):
         if obj is None:
             return []
         return super().get_inline_instances(request, obj)
-
-    def get_readonly_fields(self, request, obj=None):
-        if obj is not None:
-            return self.readonly_fields + ("number_of_questions",)
-        return self.readonly_fields

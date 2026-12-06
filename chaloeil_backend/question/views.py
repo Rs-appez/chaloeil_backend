@@ -1,7 +1,5 @@
-import random
 from datetime import datetime, timedelta
 
-from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import viewsets
 from rest_framework.decorators import action
@@ -12,7 +10,6 @@ from rest_framework.permissions import (
 )
 from rest_framework.request import Request
 from rest_framework.response import Response
-from .permissions import CanFlagQuestion
 from stats.models import Player, PlayerQotd
 
 from .models import (
@@ -23,6 +20,7 @@ from .models import (
     QuestionsOfTheDayQuestion,
     QuestionsOfTheDayStandalone,
 )
+from .permissions import CanFlagQuestion
 from .serializers import (
     QuestionSerializer,
     QuestionsOfTheDaySerializer,
@@ -189,7 +187,7 @@ class QuestionsOfTheDayViewSet(viewsets.GenericViewSet[QuestionsOfTheDay]):
             )
 
         today = datetime.now(qotd.date.tzinfo)
-        if today > qotd.date + timedelta(hours=qotd.time_to_answer_hour):
+        if today > qotd.date + timedelta(hours=qotd.session.time_to_answer):
             return Response(
                 {"error": "Questions of the Day are not available yet"}, status=404
             )
@@ -208,14 +206,7 @@ class QuestionsOfTheDayViewSet(viewsets.GenericViewSet[QuestionsOfTheDay]):
         Generate Questions of the Day.
         """
         try:
-            number_of_questions = random.randint(8, 12)
-            number_of_questions = 4
-
-            qotd = QuestionsOfTheDay.objects.create(
-                number_of_questions=number_of_questions,
-                time_to_answer_hour=16,
-            )
-
+            qotd = QuestionsOfTheDay.objects.create()
             daily_message = qotd.session.daily_message
 
             return Response(
