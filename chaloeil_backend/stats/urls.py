@@ -18,4 +18,5 @@ urlpatterns = [
     path("qotd-stats/", v.qotd_stats, name="qotd_stats"),
     path("leaderboard/", v.leaderboard_global, name="leaderboard_global"),
     path("leaderboard/<int:qotd_id>/", v.leaderboard, name="leaderboard"),
+    path("avent-calendar/<int:qotd_id>/", v.avent_calendar, name="avent_calendar"),
 ]

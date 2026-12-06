@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Avent Calendar</title>
+        <link href="{% static "stats/css/index.css" %}" rel="stylesheet" />
+        <link href="{% static "stats/css/avent_calendar.css" %}" rel="stylesheet" />
+        <script src="{% static "stats/js/avent_calendar.js" %}" defer></script>
+    </head>
+    <body>
+        <div class="calendar">
+            {% for day in days %}
+                {% if day.locked %}
+                    <button type="button"
+                            class="day"
+                            disabled
+                            aria-label="Day {{ day.number }} locked">
+                        <h3>Day {{ day.number }}</h3>
+                        <span class="lock">🔒</span>
+                    </button>
+                {% else %}
+                    <button type="button" class="day" data-dialog="day-{{ day.number }}">
+                        <h3>Day {{ day.number }}</h3>
+                        <ol>
+                            {% for name, points, rank in day.top3 %}
+                                <li>
+                                    <span class="rank">{{ rank }}.</span>
+                                    <span class="name">{{ name }}</span>
+                                    <span>{{ points }}</span>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    </button>
+                    <dialog id="day-{{ day.number }}">
+                        <header>
+                            <h2>Day {{ day.number }}</h2>
+                            <form method="dialog">
+                                <button aria-label="Close">
+                                    <svg width="14"
+                                         height="14"
+                                         viewBox="0 0 14 14"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="2"
+                                         stroke-linecap="round">
+                                        <path d="M1 1l12 12M13 1L1 13" />
+                                    </svg>
+                                </button>
+                            </form>
+                        </header>
+                        <ol>
+                            {% for name, points, rank in day.ranking %}
+                                <li>
+                                    <span class="rank">{{ rank }}.</span>
+                                    <span class="name">{{ name }}</span>
+                                    <span>{{ points }}</span>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    </dialog>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </body>
+</html>
