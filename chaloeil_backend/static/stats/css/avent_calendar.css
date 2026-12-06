@@ -96,6 +96,39 @@ dialog li {
   white-space: nowrap;
 }
 
+.hint {
+  margin: 2rem 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted-text);
+}
+
+.hint + .calendar {
+  min-height: auto;
+  padding-top: 1rem;
+}
+
+.day .more {
+  margin-top: auto;
+  font-size: 0.75rem;
+  color: var(--muted-text);
+  opacity: 0.7;
+  transition:
+    color 0.2s,
+    opacity 0.2s;
+}
+
+.day:hover:not(:disabled) .more,
+.day:focus-visible .more {
+  color: var(--accent-color);
+  opacity: 1;
+}
+
+.day:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
 /* Dialog */
 dialog {
   width: min(90%, 500px);
