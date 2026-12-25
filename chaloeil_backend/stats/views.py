@@ -34,7 +34,8 @@ def qotd_stats(request):
 
 def leaderboard_global(request):
     stats = (
-        QotdStatistic.objects.exclude(player__name="appez")
+        QotdStatistic.objects
+        # .exclude(player__name="appez")
         .annotate(rank=Window(expression=Rank(), order_by=F("score").desc()))
         .annotate(session_count=Count("player__sessionstatistic"))
         .order_by("-score")
@@ -47,7 +48,7 @@ def leaderboard(request, qotd_id):
     session = get_object_or_404(QuestionOfTheDaySession, id=qotd_id)
     stats = (
         SessionStatistic.objects.filter(session=session)
-        .exclude(player__name="appez")
+        # .exclude(player__name="appez")
         .annotate(rank=Window(expression=Rank(), order_by=F("score").desc()))
         .order_by("-score")
     )
