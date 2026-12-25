@@ -131,6 +131,7 @@ class Statistic(models.Model):
         questions_map = {q.id: q for q in Question.objects.filter(id__in=question_ids)}
         results = [
             {
+                "id": questions_map[stat["question"]].pk,
                 "question": questions_map[stat["question"]].question_text,
                 "percentage": (
                     stat["total_correct"] / stat["total_asked"] * 100.0

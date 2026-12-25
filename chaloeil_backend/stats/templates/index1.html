@@ -20,6 +20,7 @@
                     <th>Level</th>
                     <th>Image</th>
                     <th>Question</th>
+                    <th>Id</th>
                 </tr>
             </thead>
             <tbody>
@@ -32,6 +33,7 @@
                             <img src="{{ q.image }}" alt="">
                         </td>
                         <td>{{ q.question }}</td>
+                        <td>{{ q.id }}</td>
                     </tr>
                 {% endfor %}
             </tbody>
